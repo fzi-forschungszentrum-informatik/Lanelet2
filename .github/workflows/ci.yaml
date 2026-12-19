@@ -187,6 +187,11 @@ jobs:
           docker rm -f lanelet2_test_${{ matrix.rosdistro }};
           docker rm -f lanelet2_test_${{ matrix.rosdistro }}_lcov;
 
+      - name: Relax lcov consistency checks
+        # lcov 2.x on the runner rejects the gcc 9 coverage data of the noetic container as inconsistent
+        if: ${{ matrix.rosdistro == 'noetic' }}
+        run: echo "ignore_errors = inconsistent,corrupt" > ~/.lcovrc
+
       - name: Report code coverage
         uses: immel-f/github-actions-report-lcov@v0.1.13
         if: ${{ matrix.rosdistro == 'noetic' }}
