@@ -158,6 +158,12 @@ jobs:
             ROS=${{ matrix.ros }}
           target: lanelet2
 
+      - name: Reduce ASLR entropy
+        # The old AddressSanitizer of Ubuntu 20.04 crashes (AddressSanitizer:DEADLYSIGNAL)
+        # with the high mmap randomization of recent kernels. Containers share the host kernel.
+        if: ${{ matrix.rosdistro == 'noetic' }}
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
       - name: Run Lanelet2 Tests
         run: |
           set -ex;
