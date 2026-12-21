@@ -8,6 +8,9 @@ ARG ROS_DISTRO=noetic
 # The ros version of that distro (either ros or ros2)
 ARG ROS=ros
 
+# The apt repository on packages.ros.org to install ROS from, e.g. ros2-testing for a distro that is not synced to ros2 yet
+ARG ROS_APT_REPO=${ROS}
+
 # If true, build docker container for development
 ARG DEV=0
 
@@ -53,7 +56,7 @@ ENV LANG=en_US.UTF-8 \
 RUN set -ex; \
     export KEY_FILE=/usr/share/keyrings/ros-archive-keyring.gpg && \
     curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o $KEY_FILE && \
-    echo "deb [signed-by=$KEY_FILE] http://packages.ros.org/${ROS}/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/ros.list
+    echo "deb [signed-by=$KEY_FILE] http://packages.ros.org/${ROS_APT_REPO}/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/ros.list
 
 # dependencies for lanelet2
 RUN set -ex; \
@@ -61,11 +64,11 @@ RUN set -ex; \
         then export PY_VERSION=python; \
         else export PY_VERSION=python3; \
     fi; \
-    if [ "$(lsb_release -sc)" = "noble" ]; \
+    if dpkg --compare-versions "$(lsb_release -sr)" ge 24.04; \
         then export LIB_GEOGRAPHIC_PACKAGE="libgeographiclib-dev"; \
         else export LIB_GEOGRAPHIC_PACKAGE="libgeographic-dev" ; \
     fi; \
-    if [ "$(lsb_release -sc)" = "jammy" ] ||[ "$(lsb_release -sc)" = "noble" ]; \
+    if dpkg --compare-versions "$(lsb_release -sr)" ge 22.04; \
         then export LIB_OMP="libomp-dev"; \
         else export LIB_OMP="" ; \
     fi; \
@@ -133,7 +136,8 @@ FROM lanelet2_deps AS lanelet2_src
 COPY --chown=developer:developer . /home/developer/workspace/src/lanelet2
 
 # update dependencies
-RUN git -C /home/developer/workspace/src/mrt_cmake_modules pull
+RUN git -C /home/developer/workspace/src/mrt_cmake_modules pull && \
+    git -C /home/developer/workspace/src/mrt_cmake_modules log -1 --format="mrt_cmake_modules: %H %s"
 
 # third stage: build
 FROM lanelet2_src AS lanelet2
