@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        rosdistro: [noetic, galactic, humble, jazzy]
+        rosdistro: [noetic, galactic, humble, jazzy, lyrical]
         include:
           - rosdistro: noetic
             os: 20.04
@@ -97,6 +97,9 @@ jobs:
             ros: ros2
           - rosdistro: jazzy
             os: 24.04
+            ros: ros2
+          - rosdistro: lyrical
+            os: 26.04
             ros: ros2
     steps:
       - name: Delete unnecessary tools folder
@@ -145,7 +148,7 @@ jobs:
 
       - name: Build Lanelet2 (skip lcov)
         uses: docker/build-push-action@v3
-        if: ${{ matrix.rosdistro == 'jazzy' || matrix.rosdistro == 'humble' || matrix.rosdistro == 'galactic' }}
+        if: ${{ matrix.ros == 'ros2' }}
         with:
           builder: ${{ steps.buildx.outputs.name }}
           tags: lanelet2:${{ matrix.rosdistro }}
