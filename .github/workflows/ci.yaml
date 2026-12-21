@@ -158,6 +158,12 @@ jobs:
             ROS=${{ matrix.ros }}
           target: lanelet2
 
+      - name: Reduce ASLR entropy
+        # The old AddressSanitizer of Ubuntu 20.04 crashes (AddressSanitizer:DEADLYSIGNAL)
+        # with the high mmap randomization of recent kernels. Containers share the host kernel.
+        if: ${{ matrix.rosdistro == 'noetic' }}
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
       - name: Run Lanelet2 Tests
         run: |
           set -ex;
@@ -180,6 +186,11 @@ jobs:
         run: |
           docker rm -f lanelet2_test_${{ matrix.rosdistro }};
           docker rm -f lanelet2_test_${{ matrix.rosdistro }}_lcov;
+
+      - name: Relax lcov consistency checks
+        # lcov 2.x on the runner rejects the gcc 9 coverage data of the noetic container as inconsistent
+        if: ${{ matrix.rosdistro == 'noetic' }}
+        run: echo "ignore_errors = inconsistent,corrupt" > ~/.lcovrc
 
       - name: Report code coverage
         uses: immel-f/github-actions-report-lcov@v0.1.13
