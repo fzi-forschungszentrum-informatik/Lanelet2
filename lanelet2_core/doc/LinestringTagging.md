@@ -84,8 +84,6 @@ The symbol can be represented either by its outline or by its centerline. If it 
 ## Traffic Signs
 Traffic signs all have `type=traffic_sign`. Additionally, they have a "subtype"-tag that contains the actual type of the traffic sign. This subtype is encoded as ISO 3166 region code + traffic sign number (e.g. `subtype=de206` [for a German stop sign](https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017#Gefahrzeichen_nach_Anlage_1_(zu_%C2%A7_40_Absatz_6_und_7_StVO)) or `subtype=usR1-1` [for a US stop sign](https://en.wikipedia.org/wiki/Road_signs_in_the_United_States#R1_Series:_Stop_and_Yield)).
 
-Traffic signs can be represented either by their outline (as polygon) or by a linestring where the first point is the left edge of the sign and the last point is the right edge of the sign. Optionally the height tag can be used to encode the size of the sign in z (not the height above ground, use the z-coordinate for that). The linestring marks the *lower edge* of the sign.
-
 ## Traffic Lights
 Traffic signs have `type=traffic_light`. Similar to traffic signs, they can be represented either by a polygon or a linestring.
 
@@ -94,3 +92,6 @@ The `subtype` tag can be used to add further information on the traffic light:
 * red_yellow
 * red
 * etc.
+
+## Traffic Signs and Lights Physical Object Model
+Traffic signs and lights can be represented either by their front face outline (as a planar 3D polygon linestring) or by their lower edge (as a 3 point 2D linestring). In the 2D linestring representation the first point marks the left edge of the sign, the second point marks the middle bottom and the last point marks the right edge. Optionally, the `height` tag can be used to encode the size of the sign in z (not the height above ground, use the z-coordinate for that). In the polygon representation, vertices that model the front face shall be ordered counter-clockwise (CCW) when viewed from the front. The first vertex of the polygon marks the bottom middle of the front face. On the OSM XML level, vertices are mapped to node elements. Therefore, the way element's last node reference shall repeat the first to close the polygon and avoid duplicate nodes.
