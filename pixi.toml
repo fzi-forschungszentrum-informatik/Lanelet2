@@ -7,6 +7,10 @@ name = "lanelet2"
 platforms = ["linux-64", "osx-arm64", "win-64"]
 preview = ["pixi-build"]
 
+# RoboStack's packages need macOS 14, pixi's default is older
+[system-requirements]
+macos = "14.0"
+
 [feature.noetic]
 channels = ["robostack-noetic"]
 
