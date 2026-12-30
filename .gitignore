@@ -4,4 +4,3 @@ setup.py
 CMakeLists.txt.user
 site
 .pixi/
-pixi.lock

@@ -28,4 +28,7 @@ jobs:
           run-install: false
 
       - name: Build workspace
-        run: pixi install --environment ${{ matrix.rosdistro }}
+        run: pixi install --locked --environment ${{ matrix.rosdistro }}
+
+      - name: Test Python bindings
+        run: pixi run --locked --environment ${{ matrix.rosdistro }} python -c "import lanelet2"

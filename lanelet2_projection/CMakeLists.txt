@@ -27,6 +27,19 @@ endif()
 
 find_package(AutoDeps REQUIRED COMPONENTS ${DEPENDEND_PACKAGES})
 
+# MRT's FindGeographicLib module provides include directories but no version.
+set(geographiclib_version "${GeographicLib_VERSION}")
+if(NOT geographiclib_version)
+    foreach(include_dir IN LISTS GeographicLib_INCLUDE_DIRS)
+        set(config_header "${include_dir}/GeographicLib/Config.h")
+        if(EXISTS "${config_header}")
+            file(STRINGS "${config_header}" version_definition REGEX "^#define GEOGRAPHICLIB_VERSION_STRING ")
+            string(REGEX MATCH "[0-9]+(\\.[0-9]+)+" geographiclib_version "${version_definition}")
+            break()
+        endif()
+    endforeach()
+endif()
+
 mrt_parse_package_xml()
 
 ########################
@@ -58,7 +71,13 @@ mrt_add_library(${PROJECT_NAME}
     INCLUDES ${PROJECT_HEADER_FILES_INC} ${PROJECT_SOURCE_FILES_INC}
     SOURCES ${PROJECT_SOURCE_FILES_SRC}
     )
-target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
+if(geographiclib_version AND NOT geographiclib_version VERSION_LESS "2.6")
+    if(CMAKE_VERSION VERSION_LESS "3.8")
+        message(FATAL_ERROR "GeographicLib 2.6 or newer requires C++17 and CMake 3.8 or newer for lanelet2_projection.")
+    endif()
+    # LocalCartesian.h exposes GeographicLib headers to consumers.
+    target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
+endif()
 
 #############
 ## Install ##
