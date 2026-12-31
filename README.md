@@ -89,13 +89,28 @@ python -c "import lanelet2"                   # quick check to see everything is
 
 The docker image contains a link to your local lanelet2, so you can work and see changes (almost) at the same time. Work with two screens, one local and one on docker. Make your code changes locally, then run again `catkin build` on docker to recompile the code (update python modules).
 
+### Using Pixi
+
+Use Pixi 0.72.0 to match CI. See the [Pixi installation guide](https://pixi.prefix.dev/latest/installation/).
+From the repository root, build and activate the ROS Jazzy environment with the pinned dependencies from `pixi.lock`.
+
+```sh
+pixi install --locked --environment jazzy
+pixi shell --locked --environment jazzy
+python -c "import lanelet2"
+```
+
+Use the same `--environment` value for both Pixi commands. The available ROS environments are `noetic`, `humble`, `jazzy`, `kilted`, and `rolling`. Pixi selects Jazzy by default.
+
+Pixi CI includes build and Python import checks on Windows. Official Lanelet2 support does not extend to Windows.
+
 ### Manual installation
 
 In case you want to build it in your own way (without the above Docker image) use these instructions.
 
 Lanelet2 relies mainly on [Catkin](https://catkin-tools.readthedocs.io/en/latest/index.html) for building and is targeted towards Linux.
 
-At least **C++14** is required.
+At least **C++14** is required. Building `lanelet2_projection` with GeographicLib 2.6 or newer requires **C++17** and CMake 3.8 or newer. The C++17 requirement also applies to targets that link `lanelet2_projection`.
 
 ### Dependencies
 Besides [Catkin](https://catkin-tools.readthedocs.io/en/latest/index.html), the dependencies are
